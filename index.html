@@ -572,24 +572,21 @@ $('submitBtn').addEventListener('click', async () => {
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span> Sending…';
 
-  // Matches the EmailJS template: {{name}}, {{#orders}}{{name}} R{{price}}{{/orders}}, R{{cost.total}}
+  // Matches the EmailJS template: {{name}}, {{orders}}, {{total}}, {{notes}}
   const params = {
     name,
     orders: order.map(l => {
       const it = byId(l.id);
-      return {
-        name: `${l.qty} x ${it.n}${l.opt ? ' (' + l.opt + ')' : ''}`,
-        price: (it.p * l.qty / 100).toFixed(2),
-      };
-    }),
-    cost: { total: (total() / 100).toFixed(2) },
-    notes: $('notes').value.trim() || '—',
+      return `${l.qty} x ${it.n}${l.opt ? ' (' + l.opt + ')' : ''} - ${fmt(it.p * l.qty)}`;
+    }).join('\n'),
+    total: fmt(total()),
+    notes: $('notes').value.trim() || '-',
   };
   const itemCount = order.reduce((s,l) => s + l.qty, 0);
 
   try {
     await emailjs.send('service_484yea8', 'template_i3qfy8j', params, { publicKey: 'OO-E4G8l0FF4ecWbh' });
-    $('successText').textContent = `Thanks ${name}! Your order of ${itemCount} item(s) totalling R${params.cost.total} has been sent.`;
+    $('successText').textContent = `Thanks ${name}! Your order of ${itemCount} item(s) totalling ${params.total} has been sent.`;
     $('formView').classList.add('hidden');
     $('bottomBar').classList.add('hidden');
     $('successView').classList.remove('hidden');
