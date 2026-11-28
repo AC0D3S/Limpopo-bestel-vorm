@@ -269,6 +269,8 @@
 <script>
 /* ===== CONFIG ===== */
 const BUDGET = 26000; // in cents (R260.00)
+// Paste your Google Apps Script Web App URL here (ends in /exec)
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz1XCzrOKsQtf6gdYIAxLJ4JVjPCEsGdmKOn_uaVeDfJ_g1DehRvpSsa608L34UKgY/exec';
 
 /* ===== MENU (prices in cents) ===== */
 const BASTING = ['Bold Peri-Peri','Zesty Lemon & Herb','Grill Basting'];
@@ -584,8 +586,25 @@ $('submitBtn').addEventListener('click', async () => {
   };
   const itemCount = order.reduce((s,l) => s + l.qty, 0);
 
+  // Save to Google Sheet (does not block the email if it fails)
+  const sheetData = {
+    name,
+    total: params.total,
+    notes: params.notes,
+    orders: params.orders,
+    items: order.map(l => {
+      const it = byId(l.id);
+      return { qty: l.qty, item: it.n, option: l.opt || '', price: fmt(it.p), lineTotal: fmt(it.p * l.qty) };
+    }),
+  };
+  const sheetSave = SHEET_URL.startsWith('https://')
+    ? fetch(SHEET_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(sheetData) })
+        .catch(err => { console.error('Sheet save failed', err); toast('Order emailed, but saving to the spreadsheet failed.', 'err'); })
+    : Promise.resolve();
+
   try {
     await emailjs.send('service_484yea8', 'template_i3qfy8j', params, { publicKey: 'OO-E4G8l0FF4ecWbh' });
+    await sheetSave;
     $('successText').textContent = `Thanks ${name}! Your order of ${itemCount} item(s) totalling ${params.total} has been sent.`;
     $('formView').classList.add('hidden');
     $('bottomBar').classList.add('hidden');
