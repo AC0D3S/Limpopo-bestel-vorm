@@ -556,24 +556,6 @@ $('orderList').addEventListener('click', e => {
 $('name').addEventListener('input', () => $('name').classList.remove('error'));
 
 /* ===== SUBMIT ===== */
-function orderText(){
-  return order.map(l => {
-    const it = byId(l.id);
-    return `${l.qty} x ${it.n}${l.opt ? ' ('+l.opt+')' : ''} — ${fmt(it.p * l.qty)}`;
-  }).join('\n');
-}
-function orderHtml(){
-  const rows = order.map(l => {
-    const it = byId(l.id);
-    return `<tr><td style="padding:6px 10px;border-bottom:1px solid #eee">${l.qty} x</td>
-      <td style="padding:6px 10px;border-bottom:1px solid #eee">${esc(it.n)}${l.opt ? ' <i>('+esc(l.opt)+')</i>' : ''}</td>
-      <td style="padding:6px 10px;border-bottom:1px solid #eee;text-align:right">${fmt(it.p * l.qty)}</td></tr>`;
-  }).join('');
-  return `<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">${rows}
-    <tr><td></td><td style="padding:8px 10px;font-weight:bold">Total</td>
-    <td style="padding:8px 10px;font-weight:bold;text-align:right">${fmt(total())}</td></tr></table>`;
-}
-
 $('submitBtn').addEventListener('click', async () => {
   const name = $('name').value.trim();
   if (!name) {
@@ -590,20 +572,24 @@ $('submitBtn').addEventListener('click', async () => {
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span> Sending…';
 
+  // Matches the EmailJS template: {{name}}, {{#orders}}{{name}} R{{price}}{{/orders}}, R{{cost.total}}
   const params = {
     name,
-    order_details: orderText(),
-    order_html: orderHtml(),
-    total: fmt(total()),
-    remaining: fmt(remaining()),
-    item_count: String(order.reduce((s,l) => s + l.qty, 0)),
+    orders: order.map(l => {
+      const it = byId(l.id);
+      return {
+        name: `${l.qty} x ${it.n}${l.opt ? ' (' + l.opt + ')' : ''}`,
+        price: (it.p * l.qty / 100).toFixed(2),
+      };
+    }),
+    cost: { total: (total() / 100).toFixed(2) },
     notes: $('notes').value.trim() || '—',
-    submitted_at: new Date().toLocaleString('en-ZA', { dateStyle:'medium', timeStyle:'short' }),
   };
+  const itemCount = order.reduce((s,l) => s + l.qty, 0);
 
   try {
     await emailjs.send('service_484yea8', 'template_i3qfy8j', params, { publicKey: 'OO-E4G8l0FF4ecWbh' });
-    $('successText').textContent = `Thanks ${name}! Your order of ${params.item_count} item(s) totalling ${params.total} has been sent.`;
+    $('successText').textContent = `Thanks ${name}! Your order of ${itemCount} item(s) totalling R${params.cost.total} has been sent.`;
     $('formView').classList.add('hidden');
     $('bottomBar').classList.add('hidden');
     $('successView').classList.remove('hidden');
