@@ -166,7 +166,7 @@
   <div class="hero-inner">
     <span class="badge">🍔 Group order</span>
     <h1>Spur Order</h1>
-    <p>Pick your meal — budget is <b>R260</b> per person.</p>
+    <p>Pick your meal — budget is <b>R270</b> per person.</p>
   </div>
 </header>
 
@@ -183,7 +183,7 @@
       <div class="budget-top">
         <div class="budget-left">
           <small>Remaining budget</small>
-          <div class="amt" id="remaining">R260.00</div>
+          <div class="amt" id="remaining">R270.00</div>
         </div>
         <div class="budget-right">Spent<b id="spent">R0.00</b></div>
       </div>
@@ -244,7 +244,7 @@
     </div>
     <div class="sheet-body" id="menuBody"></div>
     <div class="sheet-foot">
-      <div class="rem"><small>Remaining</small><b id="sheetRemaining">R260.00</b></div>
+      <div class="rem"><small>Remaining</small><b id="sheetRemaining">R270.00</b></div>
       <button class="btn btn-blue" data-close="menuOverlay">Done</button>
     </div>
   </div>
@@ -268,7 +268,7 @@
 
 <script>
 /* ===== CONFIG ===== */
-const BUDGET = 26000; // in cents (R260.00)
+const BUDGET = 27000; // in cents (R270.00)
 // Paste your Google Apps Script Web App URL here (ends in /exec)
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz1XCzrOKsQtf6gdYIAxLJ4JVjPCEsGdmKOn_uaVeDfJ_g1DehRvpSsa608L34UKgY/exec';
 
@@ -296,6 +296,7 @@ const MENU = [
   ]},
   { cat:'Chicken', icon:'🍗', items:[
     { n:'Chicken Quarter', d:'Peri-Peri, Lemon & Herb or Grill basting', p:8990, ol:'Basting', o:BASTING },
+    { n:'Chicken Strips', d:'Panko or Texan-Chilli crumbs. Served with chips & sweet chilli dressing or sauce', p:8990, ol:'Crumb & sauce', o:['Panko · Sweet chilli dressing','Panko · Sweet chilli sauce','Texan-Chilli · Sweet chilli dressing','Texan-Chilli · Sweet chilli sauce'] },
     { n:'Chicken Grilled Breast Fillets', d:'Peri-Peri, Lemon & Herb or Grill basting', p:11490, ol:'Basting', o:BASTING },
     { n:'Chicken Thighs x3', d:'Basted and grilled', p:13990 },
     { n:'Chicken Ranch', d:'Peri-Peri, Lemon & Herb or Grill basting', p:14490, ol:'Basting', o:BASTING },
@@ -312,6 +313,10 @@ const MENU = [
     { n:'Steak Rump 200g', d:'Chargrilled. Juicy & perfectly prepared', p:17490 },
     { n:'Spare Ribs Pork 400g', d:'Marinated in Spur basting', p:19690 },
   ]},
+  { cat:'Starters & Sides', icon:'🍟', items:[
+    { n:'Chips & Onion Rings', p:4290 },
+    { n:'Crumbed Mushrooms Half', d:'Panko crumbed, fried golden & served with tangy tartare sauce', p:6290 },
+  ]},
   { cat:'Drinks', icon:'🥤', items:[
     { n:'Soda Fountain Sugar Free (450ml)', d:'Coke or Stoney', p:3490, ol:'Drink', o:['Coke','Stoney'] },
     { n:'Soda Fountain Large (450ml)', d:'Coke, Sprite, Fanta or Crème Soda', p:3590, ol:'Drink', o:['Coke','Sprite','Fanta','Crème Soda'] },
@@ -323,7 +328,10 @@ const MENU = [
   { cat:'Desserts', icon:'🍨', items:[
     { n:'Ice-cream Cone', p:1890 },
     { n:'Ice Cream & Chocolate Sauce', d:'Vanilla soft serve with chocolate sauce', p:3990 },
+    { n:'Classic Waffle Half', d:'Home-baked Spur waffle with caramel syrup', p:4490, ol:'Served with', o:['Cream','Vanilla soft serve'] },
     { n:'Pecan Nut Chocolate Sundae', d:'Cream, soft serve, pecan nuts & chocolate sauce', p:4990 },
+    { n:'Bar-One Waffle Half', d:'Home-baked Spur waffle with Bar-One sauce', p:5490, ol:'Served with', o:['Cream','Vanilla soft serve'] },
+    { n:'Classic Waffle Full', d:'Home-baked Spur waffle with caramel syrup', p:6990, ol:'Served with', o:['Cream','Vanilla soft serve'] },
   ]},
 ];
 // flatten with ids
@@ -351,7 +359,7 @@ function toast(msg, type=''){
   setTimeout(() => { t.style.transition='opacity .3s'; t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 2400);
 }
 function budgetMsg(item){
-  toast(`Can't add ${item.n} (${fmt(item.p)}) — only ${fmt(remaining())} left of your R260.`, 'err');
+  toast(`Can't add ${item.n} (${fmt(item.p)}) — only ${fmt(remaining())} left of your R270.`, 'err');
 }
 
 /* ===== ADD / REMOVE ===== */
@@ -496,7 +504,7 @@ function render(){
   const affordable = ITEMS.filter(i => i.p <= r);
   if (r < CHEAPEST) {
     n.className = 'notice show stop';
-    n.innerHTML = `🚫 <span>You've reached your R260 budget. You can't add more items — remove something to make room.</span>`;
+    n.innerHTML = `🚫 <span>You've reached your R270 budget. You can't add more items — remove something to make room.</span>`;
   } else if (affordable.length < ITEMS.length && t > 0) {
     n.className = 'notice show warn';
     n.innerHTML = `⚠️ <span>Getting close! You can only add items up to <b>${fmt(r)}</b> now. Items over that are greyed out.</span>`;
@@ -567,7 +575,7 @@ $('submitBtn').addEventListener('click', async () => {
     return toast('Please enter your name first.', 'err');
   }
   if (!order.length) return toast('Add at least one item to your order.', 'err');
-  if (total() > BUDGET) return toast('Your order is over R260 — please remove something.', 'err');
+  if (total() > BUDGET) return toast('Your order is over R270 — please remove something.', 'err');
   if (typeof emailjs === 'undefined') return toast('Email service failed to load. Check your connection and refresh.', 'err');
 
   const btn = $('submitBtn');
